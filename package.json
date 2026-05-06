@@ -1,0 +1,10 @@
+{
+  "name": "jobmatch",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm --prefix frontend install && npm --prefix frontend run build",
+    "dev": "vercel dev",
+    "start": "npm --prefix backend start"
+  }
+}

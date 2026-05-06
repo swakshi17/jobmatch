@@ -10,13 +10,14 @@ dotenv.config();
 const app = express();
 
 // Create uploads directory if it doesn't exist
-const uploadsDir = path.join(__dirname, 'uploads');
+const uploadsDir = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
 // Middleware
-app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
+const clientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+app.use(cors({ origin: clientOrigin, credentials: true }));
 app.use(express.json());
 app.use('/uploads', express.static(uploadsDir));
 
@@ -30,18 +31,11 @@ app.get('/', (req, res) => {
   res.json({ msg: 'JobMatch API is running' });
 });
 
-// Connect to MongoDB and start server
-const PORT = process.env.PORT || 5000;
-
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('MongoDB connected successfully');
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error('MongoDB connection error:', err.message);
-    process.exit(1);
+function connectDB() {
+  return mongoose.connect(process.env.MONGO_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
   });
+}
+
+module.exports = { app, connectDB };
